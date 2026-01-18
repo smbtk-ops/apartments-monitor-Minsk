@@ -1,0 +1,14 @@
+services:
+  apartments-monitor:
+    build: .
+    container_name: apartments-monitor
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      STATE_DB_PATH: /data/apartments_seen.sqlite3
+    volumes:
+      - apartments_state:/data
+
+volumes:
+  apartments_state:
