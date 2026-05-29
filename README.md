@@ -64,6 +64,59 @@ docker compose down && docker compose up -d --build
 docker compose up --build
 ```
 
+## Управление ботом
+
+Бот развёрнут на сервере `84.247.165.71`, путь `/root/apartments-monitor-Minsk`, имя контейнера `apartments-monitor`.
+
+```bash
+# Подключение к серверу и переход в директорию
+ssh root@84.247.165.71
+cd /root/apartments-monitor-Minsk
+```
+
+| Действие | Команда |
+|----------|---------|
+| Статус контейнера | `docker compose ps` |
+| Логи (поток) | `docker compose logs -f` |
+| Логи (последние 100 строк) | `docker compose logs --tail 100` |
+| Логи с метками времени | `docker compose logs --timestamps` |
+| Запуск | `docker compose up -d` |
+| Остановка | `docker compose stop` |
+| Перезапуск | `docker compose restart` |
+| Остановить и удалить контейнер | `docker compose down` |
+| Пересборка после изменения кода | `docker compose up -d --build` |
+| Зайти внутрь контейнера | `docker compose exec apartments-monitor bash` |
+
+### Применить изменения настроек (.env)
+
+После правки `.env` (URL поиска, цена, интервал) перезапусти контейнер:
+
+```bash
+docker compose down && docker compose up -d
+```
+
+### Обновить код из репозитория
+
+```bash
+cd /root/apartments-monitor-Minsk
+git pull
+docker compose up -d --build
+```
+
+### Просмотр и очистка базы просмотренных объявлений
+
+```bash
+# Последние 10 отправленных
+docker compose exec apartments-monitor \
+  sqlite3 /data/apartments_seen.sqlite3 \
+  "SELECT * FROM seen ORDER BY first_seen_utc DESC LIMIT 10"
+
+# Полный сброс (бот заново отправит текущие объявления)
+docker compose down
+docker volume rm apartments-monitor-minsk_apartments_state
+docker compose up -d --build
+```
+
 ## Изменение зоны поиска
 
 Все URL находятся в файле `.env`.
